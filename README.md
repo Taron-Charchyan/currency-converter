@@ -4,42 +4,43 @@ A full-stack MERN application for real-time currency conversion with conversion 
 
 ## 🎯 Features
 
-- **Real-time Currency Conversion**: Convert between multiple currencies instantly
-- **Exchange Rate Charts**: Visualize exchange rate trends with interactive Recharts
-- **Conversion History**: Track all your conversions with timestamps
-- **Favorite Currency Pairs**: Save and quickly access your favorite conversion pairs
-- **Multi-page Navigation**: Home, Favorites, and History pages
+- **Real-time Currency Conversion**: Convert between multiple currencies instantly with debounced input
+- **Currency Selector**: Searchable dropdown with keyboard navigation for selecting currencies
+- **Favorites Management**: Save and quickly access favorite currency pairs (stored in localStorage)
+- **Conversion History**: Track all conversions with timestamps, stored in MongoDB with clear functionality
+- **Rate Charts**: Interactive line charts displaying exchange rate trends (currently using mock data)
+- **Currency Swap**: Easily swap from and to currencies
+- **Toast Notifications**: User-friendly error and success messages
 - **Responsive Design**: Mobile-friendly UI built with Tailwind CSS
-- **Fast Switching**: Quickly swap currency pairs with the currency selector
-- **Persistent Store**: Zustand-based state management for saved preferences
+- **Debounced Conversion**: Optimized API calls with 300ms debounce on input changes
 
 ## 🛠️ Tech Stack
 
 ### Frontend
-- **React** 19 - UI framework
-- **Vite** 7 - Build tool
-- **React Router** 7 - Client-side routing
-- **Zustand** 5 - State management
-- **Recharts** 3 - Interactive charts
-- **Tailwind CSS** 3 - Styling
-- **Axios** - HTTP client
-- **React Hot Toast** - Notifications
+- **React** 19.2.0 - UI framework
+- **Vite** 7.3.1 - Build tool and dev server
+- **React Router** 7.13.1 - Client-side routing
+- **Zustand** 5.0.11 - State management
+- **Recharts** 3.7.0 - Interactive charts
+- **Tailwind CSS** 3.4.19 - Styling framework
+- **Axios** 1.13.6 - HTTP client
+- **React Hot Toast** 2.6.0 - Notification system
+- **Lodash.debounce** 4.0.8 - Input debouncing utility
 
 ### Backend
-- **Express.js** 4 - Web server
-- **MongoDB** - Database
-- **Mongoose** 7 - ODM
-- **Node.js** - Runtime
-- **Node Cron** - Scheduled tasks for rate updates
-- **CORS** - Cross-origin support
-
-### Development
-- **ESLint** - Code linting
-- **Concurrently** - Run client and server simultaneously
-
-## 📸 Screenshots
-
-*Placeholder for screenshots - Add project screenshots here*
+- **Express.js** 4.16.1 - Web server framework
+- **MongoDB** - NoSQL database
+- **Mongoose** 7.8.9 - ODM for MongoDB
+- **Node.js** - Runtime environment
+- **Node Cron** 3.0.3 - Scheduled tasks for rate updates
+- **Axios** 1.13.6 - HTTP client for external API calls
+- **CORS** 2.8.6 - Cross-origin resource sharing
+- **Dotenv** 16.6.1 - Environment variable management
+- **Morgan** 1.9.1 - HTTP request logger
+- **Cookie-parser** 1.4.4 - Cookie parsing middleware
+- **Debug** 2.6.9 - Debugging utility
+- **EJS** 2.6.1 - Template engine
+- **HTTP-errors** 1.6.3 - Error handling
 
 ## 🚀 Installation
 
@@ -72,37 +73,37 @@ A full-stack MERN application for real-time currency conversion with conversion 
    ```bash
    npm run dev
    ```
-   This will start both the client (Vite dev server) and server (Express) concurrently.
+   This will start both the client (Vite dev server on port 5173) and server (Express on port 5000) concurrently.
 
 ## 🔐 Environment Variables
 
 ### Server `.env`
 ```
-MONGODB_URI=mongodb://localhost:27017/currency-converter
-PORT=3000
-NODE_ENV=development
+MONGO_URI=mongodb://localhost:27017/currency-converter
+PORT=5000
+RATES_API_URL=https://api.exchangerate-api.com/v4/latest
 ```
 
-### Client `.env` (if needed)
+### Client `.env`
 ```
-VITE_API_BASE_URL=http://localhost:3000
+VITE_API_URL=http://localhost:5000
 ```
 
 ## 📡 API Endpoints
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| GET | `/api/rates` | Get all exchange rates for a base currency |
-| GET | `/api/rates/pair` | Get exchange rate for a specific currency pair |
-| GET | `/api/history` | Retrieve conversion history |
-| POST | `/api/history` | Record a new conversion |
-| DELETE | `/api/history` | Clear conversion history |
+| GET | `/api/rates?base=USD` | Get all exchange rates for a base currency |
+| GET | `/api/rates/pair?from=USD&to=EUR` | Get exchange rate for a specific currency pair |
+| POST | `/api/convert` | Convert currency and save to conversion history |
+| GET | `/api/history?limit=20` | Retrieve conversion history (default limit 20) |
+| DELETE | `/api/history` | Clear all conversion history |
 
 **Query Parameters:**
-- `base` - Base currency code (e.g., USD)
+- `base` - Base currency code (e.g., USD, EUR)
 - `from` - Source currency for pair endpoint
 - `to` - Target currency for pair endpoint
-- `limit` - Number of history records to fetch
+- `limit` - Number of history records to fetch (default 20)
 
 ## 📁 Project Structure
 
@@ -111,77 +112,72 @@ currency-converter/
 ├── client/
 │   ├── src/
 │   │   ├── components/
-│   │   │   ├── ConverterCard.jsx        # Main conversion input
-│   │   │   ├── CurrencySelector.jsx     # Currency picker
-│   │   │   ├── FavoritesPair.jsx        # Favorite pair display
+│   │   │   ├── ConverterCard.jsx        # Main conversion input component
+│   │   │   ├── CurrencySelector.jsx     # Currency dropdown selector
+│   │   │   ├── FavoritesPair.jsx        # Favorite pair display component
 │   │   │   ├── HistoryTable.jsx         # Conversion history table
-│   │   │   └── RateChart.jsx            # Rate visualization
+│   │   │   └── RateChart.jsx            # Exchange rate chart component
 │   │   ├── pages/
-│   │   │   ├── Home.jsx                 # Main page
+│   │   │   ├── Home.jsx                 # Main page with converter
 │   │   │   ├── Favorites.jsx            # Favorites page
 │   │   │   └── History.jsx              # History page
 │   │   ├── store/
-│   │   │   └── currencyStore.js         # Zustand store
+│   │   │   └── currencyStore.js         # Zustand state management
 │   │   ├── services/
-│   │   │   └── api.js                   # API calls
+│   │   │   └── api.js                   # API service functions
 │   │   ├── constants/
-│   │   │   └── currencies.js            # Currency list
-│   │   ├── App.jsx
-│   │   ├── main.jsx
-│   │   └── index.css
+│   │   │   └── currencies.js            # Currency list constants
+│   │   ├── App.jsx                      # Main app component
+│   │   ├── main.jsx                     # App entry point
+│   │   └── index.css                    # Global styles
 │   ├── package.json
-│   └── vite.config.js
+│   ├── vite.config.js                   # Vite configuration
+│   ├── tailwind.config.js               # Tailwind configuration
+│   ├── postcss.config.js                # PostCSS configuration
+│   └── eslint.config.js                 # ESLint configuration
 ├── server/
 │   ├── controllers/
-│   │   ├── ratesController.js           # Exchange rate logic
-│   │   └── historyController.js         # History logic
-│   ├── models/
-│   │   ├── Rate.js                      # Rate schema
-│   │   └── ConversionHistory.js         # History schema
-│   ├── routes/
-│   │   ├── rates.js
-│   │   ├── history.js
-│   │   └── index.js
-│   ├── services/
-│   │   └── fetchRates.js                # Rate fetching service
-│   ├── middleware/
-│   │   └── errorHandler.js
-│   ├── config/
-│   │   └── db.js                        # Database config
-│   ├── app.js
-│   ├── package.json
-│   └── bin/www
-├── package.json
-└── README.md
+│   │   ├── ratesController.js           # Exchange rates logic
+│   │   └── historyController.js         # Conversion history logic
+│   │   ├── models/
+│   │   │   ├── Rate.js                  # Rate model schema
+│   │   │   └── ConversionHistory.js     # History model schema
+│   │   ├── routes/
+│   │   │   ├── rates.js                 # Rates API routes
+│   │   │   ├── history.js               # History API routes
+│   │   │   ├── index.js                 # Index routes
+│   │   │   └── users.js                 # Users routes (unused)
+│   │   ├── services/
+│   │   │   └── fetchRates.js            # Rate fetching service
+│   │   ├── middleware/
+│   │   │   └── errorHandler.js          # Error handling middleware
+│   │   ├── config/
+│   │   │   └── db.js                    # Database configuration
+│   │   ├── app.js                       # Express app setup
+│   │   ├── package.json
+│   │   └── bin/www                      # Server startup script
+├── package.json                         # Root package.json for scripts
+├── .gitignore                           # Git ignore rules
+└── README.md                            # Project documentation
 ```
 
 ## 📝 Scripts
 
 ```bash
 # Development
-npm run dev              # Run both client and server
-npm run client          # Run frontend only
-npm run server          # Run backend only
+npm run dev              # Run both client and server concurrently
+npm run server          # Run backend server only
+npm run client          # Run frontend client only
 
-# Build
-npm run build           # Build frontend for production
-
-# Linting
+# Client scripts (from client directory)
+npm run dev             # Start Vite dev server
+npm run build           # Build for production
 npm run lint            # Run ESLint
+npm run preview         # Preview production build
+
+# Server scripts (from server directory)
+npm start               # Start Express server
 ```
-
-## 🔧 Development
-
-### Adding New Features
-1. Create components in `client/src/components/`
-2. Add API routes in `server/routes/`
-3. Create controllers and models as needed
-4. Update Zustand store if new state is needed
-
-### API Integration
-- API calls are centralized in `client/src/services/api.js`
-- Use Axios for HTTP requests
-- Handle errors with React Hot Toast
 
 ## 📚 Learn More
 
@@ -190,6 +186,7 @@ npm run lint            # Run ESLint
 - [MongoDB Documentation](https://docs.mongodb.com/)
 - [Tailwind CSS](https://tailwindcss.com/)
 - [Recharts](https://recharts.org/)
+- [Zustand](https://zustand-demo.pmnd.rs/)
 
 ## 👨‍💻 Author
 
@@ -197,7 +194,11 @@ npm run lint            # Run ESLint
 
 ## 📄 License
 
-This project is open source and available under the MIT License.
+This project is open source and available under the [MIT License](https://opensource.org/licenses/MIT).
+
+---
+
+**Happy Converting! 💰**
 
 ---
 
